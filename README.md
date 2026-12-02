@@ -34,6 +34,13 @@ json.decode('[1,2,3,{"x":10}]') -- Returns { 1, 2, 3, { x = 10 } }
 * Trying to encode values which are unrepresentable in JSON will never result
   in type conversion or other magic: sparse arrays, tables with mixed key types
   or invalid numbers (NaN, -inf, inf) will raise an error
+* An empty Lua table encodes as `[]`. Both an empty JSON object and an empty
+  JSON array decode to the same Lua table representation, so an empty object
+  can change shape on a decode/encode round trip, including inside another object:
+  ```lua
+  json.encode({})                          -- Returns '[]'
+  json.encode(json.decode('{"data":{}}'))  -- Returns '{"data":[]}'
+  ```
 * `null` values contained within an array or object are converted to `nil` and
   are therefore lost upon decoding
 * *Pretty* encoding is not supported, `json.encode()` only encodes to a compact
